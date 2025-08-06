@@ -1,3 +1,4 @@
+import os
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from transformers.models.mixtral.modeling_mixtral import *
 from transformers.models.qwen2_moe.modeling_qwen2_moe import *
@@ -160,6 +161,8 @@ def get_expert_frequency(model, tokenizer, args, model_type, dataset_name, split
     # Save the counts to a JSON file
     counts_dict = {layer: counts.tolist() for layer, counts in expert_selection_counts.items()}
 
+    if os.path.exists(args.save_path) is False:
+        os.makedirs(args.save_path, exist_ok=True)
     with open(f"{args.save_path}/{args.model_type}_{args.dataset_name}_{args.max_samples}_expert_frequencies.json", "w") as f:
         json.dump(counts_dict, f, indent=4)
 	

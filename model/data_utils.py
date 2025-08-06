@@ -218,13 +218,14 @@ def get_test_data(name, tokenizer, seq_len=2048, batch_size = 4):
         return IndexDataset(tensors=test_ids_batch)
     ####
     if 'wikitext2' in name:
-        test_data = load_dataset('wikitext', 'wikitext-2-raw-v1', split='test')
+        test_data = load_dataset('wikitext', 'wikitext-2-raw-v1', split='test', trust_remote_code=True)
         test_dataset = process_data(test_data, tokenizer, seq_len, 'text')
     if 'ptb' in name:
-        test_data = load_dataset('ptb_text_only', 'penn_treebank', split='test')
+        test_data = load_dataset('ptb_text_only', 'penn_treebank', split='test', trust_remote_code=True)
         test_dataset = process_data(test_data, tokenizer, seq_len, 'sentence')
     elif 'c4' in name:
-        test_data = load_dataset("json", data_files="utils/c4-validation.json")['train']
+        # test_data = load_dataset("json", data_files="utils/c4-validation.json", trust_remote_code=True)['train']
+        test_data = load_dataset("allenai/c4", data_files="en/c4-validation.00000-of-00008.json.gz", trust_remote_code=True)['train']
         test_dataset = process_data(test_data[0:2000], tokenizer, seq_len, 'text')
     test_loader = torch.utils.data.DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
     return test_loader

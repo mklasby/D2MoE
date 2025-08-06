@@ -268,9 +268,6 @@ class Merge_MixtralSparseMoeBlock(nn.Module):
     def merge_experts(self, module, svd_scale = None, hessian = None, scale_type='svdllm', preprocess_method = None):
         self.gate.weight.data = module.gate.weight.data
 
-
-
-
         if preprocess_method == "permutation-weight":
             import numpy as np
             domain_idx = np.argmax(self.expert_freq)

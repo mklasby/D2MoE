@@ -1,0 +1,25 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+
+        {
+            "name": "Python Debugger: Current File",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "console": "integratedTerminal",
+            "args": [
+                "--base_model_path=mistralai/Mixtral-8x7B-v0.1",
+                "--save_path=results/Mixtral-8x7B",
+                "--model_type=mixtral",
+                "--dataset_name=wikitext",
+                "--split=train",
+                "--seed=42",
+                "--max_samples=256"
+            ]
+        }
+    ]
+}

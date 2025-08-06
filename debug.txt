@@ -1,0 +1,23 @@
+File "/mlf7-shared/mikel/D2MoE/D2-mixtral.py", line 167, in runExperiment
+    result_str = ppl_eval_sharing(model, tokenizer, experiment_name=f"D2-Mixtral", datasets=['wikitext2', 'ptb', 'c4'], params_only=False, batch_size=16)
+  File "/mlf7-shared/mikel/D2MoE/.venv/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 115, in decorate_context
+    return func(*args, **kwargs)
+  File "/mlf7-shared/mikel/D2MoE/utils.py", line 54, in ppl_eval_sharing
+    data = get_test_data(dataset, tokenizer, seq_len=model_seq_len, batch_size=batch_size)
+  File "/mlf7-shared/mikel/D2MoE/model/data_utils.py", line 227, in get_test_data
+    test_data = load_dataset("json", data_files="utils/c4-validation.json", trust_remote_code=True)['train']
+  File "/mlf7-shared/mikel/D2MoE/.venv/lib/python3.10/site-packages/datasets/load.py", line 2129, in load_dataset
+    builder_instance = load_dataset_builder(
+  File "/mlf7-shared/mikel/D2MoE/.venv/lib/python3.10/site-packages/datasets/load.py", line 1849, in load_dataset_builder
+    dataset_module = dataset_module_factory(
+  File "/mlf7-shared/mikel/D2MoE/.venv/lib/python3.10/site-packages/datasets/load.py", line 1564, in dataset_module_factory
+    ).get_module()
+  File "/mlf7-shared/mikel/D2MoE/.venv/lib/python3.10/site-packages/datasets/load.py", line 944, in get_module
+    data_files = DataFilesDict.from_patterns(
+  File "/mlf7-shared/mikel/D2MoE/.venv/lib/python3.10/site-packages/datasets/data_files.py", line 721, in from_patterns
+    else DataFilesList.from_patterns(
+  File "/mlf7-shared/mikel/D2MoE/.venv/lib/python3.10/site-packages/datasets/data_files.py", line 624, in from_patterns
+    resolve_pattern(
+  File "/mlf7-shared/mikel/D2MoE/.venv/lib/python3.10/site-packages/datasets/data_files.py", line 411, in resolve_pattern
+    raise FileNotFoundError(error_msg)
+FileNotFoundError: Unable to find '/mlf7-shared/mikel/D2MoE/utils/c4-validation.json'

@@ -1,6 +1,6 @@
 # Ignore data folder
 data/*
-
+results/
 
 # Ignore all files with .pbs ending
 *.pbs

@@ -1123,8 +1123,14 @@ def main():
         qwen_config = json.load(open(f"{args.model_path}/config.json", "r"))
         delta_ratio = find_delta_qwen_moe_ratio(target_compression_ratio=0.4, use_pp=True, share_V=False, pp_ratio=0.1, config=qwen_config, ignore_layers=[12,13,14,15])
     elif args.model_type == "mixtral":
-        mixtral_config = json.load(open(f"{args.model_path}/config.json", "r"))
-        delta_ratio = find_delta_ratio(target_compression_ratio=0.8, use_pp=True, share_V=False, pp_ratio=0.6, ignore_layers = [], config=mixtral_config)
+        # mixtral_config = json.load(open(f"{args.model_path}/config.json", "r"))
+        from transformers import PretrainedConfig
+        mixtral_config = PretrainedConfig.from_pretrained(args.model_path).__dict__
+        # print(mixtral_config)
+        # exit()
+        # import pdb; breakpoint()
+        # delta_ratio = find_delta_ratio(target_compression_ratio=0.8, use_pp=True, share_V=False, pp_ratio=0.6, ignore_layers = [], config=mixtral_config)
+        delta_ratio = find_delta_ratio(target_compression_ratio=args.target_compression_ratio, use_pp=True, share_V=False, pp_ratio=args.pp_ratio, ignore_layers = [], config=mixtral_config)
         
     elif args.model_type == "phi":
         phi_config = json.load(open(f"{args.model_path}/config.json", "r"))

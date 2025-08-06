@@ -1,6 +1,7 @@
 import argparse
 import os
 import torch
+import pickle
 import torch.backends.cudnn as cudnn
 from config import cfg, process_args
 from dataset import make_dataset, make_data_loader, process_dataset, make_batchnorm_stats, make_calibration_dataloader
@@ -74,7 +75,7 @@ def runExperiment():
 
 
 
-    def merge_model(base_model_path, expert_freq_path, svd_scale_path, fisher_path, delta_ratio, share_ratio, share_V, share_U, merge_method):
+    def merge_model(base_model_path, expert_freq_path, svd_scale_path, fisher_path, delta_ratio, share_ratio, share_V, share_U, merge_method, save_dir):
         import json
         with open(expert_freq_path, 'r') as f:
             expert_freq = json.load(f)
@@ -84,8 +85,7 @@ def runExperiment():
         model = AutoModelForCausalLM.from_pretrained(base_model_path, 
                                                     device_map="auto", 
                                                     trust_remote_code=True, 
-                                                    torch_dtype=torch.bfloat16)
-
+                                                    torch_dtype=torch.bfloat16)   
 
         for i in tqdm(range(len(model.model.layers)), desc="Merging layers"):
             Merge_MoE_Block = Merge_MixtralSparseMoeBlock(model.config, share_ratio=share_ratio, 
@@ -94,11 +94,34 @@ def runExperiment():
                                                         merge_method=merge_method, shared_infer=cfg['shared_infer']).to(model.model.layers[i].block_sparse_moe.gate.weight.device)
             Merge_MoE_Block.merge_experts(model.model.layers[i].block_sparse_moe, svd_scale=svd_scale[i], hessian = fisher_info[i], scale_type='svdllm')
             model.model.layers[i].block_sparse_moe = Merge_MoE_Block
-        
-        return model
 
-    model = merge_model(args['base_model_path'], args['expert_freq_path'], args['svd_scale_path'], args['fisher_path'], 
-                        args['delta_ratio'], args['share_ratio'], args['share_V'], args['share_U'], args['merge_method'])
+        # try:
+        #     model.save_pretrained(f"{save_dir}/compressed-model")
+        #     with open("compressed-model.pkl", "wb") as f:
+        #         pickle.dump(model, f)
+        # except Exception as e:
+        #     import pdb; breakpoint()
+        #     pass
+        # import pdb; breakpoint()
+        return model
+    
+    save_dir = f"{args['result_path']}/mixtral_delta-{args['delta_ratio']}-pp_ratio-{args['pp_ratio']}-shareV-{args['share_V']}"
+    os.makedirs(save_dir, exist_ok=True)
+    if os.path.exists(f"{save_dir}/compressed-model"):
+        try:
+            model = AutoModelForCausalLM.from_pretrained(f"{save_dir}/compressed-model",
+                                                        device_map="auto", 
+                                                        trust_remote_code=True, 
+                                                        torch_dtype=torch.bfloat16
+                                                    )  
+        except Exception as e:
+            print(f"Failed to load model from {save_dir}/compressed-model")
+            raise e
+        print("Loaded compressed model from disk.")
+    else:
+        print("Compressing model...")
+        model = merge_model(args['base_model_path'], args['expert_freq_path'], args['svd_scale_path'], args['fisher_path'], 
+                            args['delta_ratio'], args['share_ratio'], args['share_V'], args['share_U'], args['merge_method'], save_dir)
     tokenizer = AutoTokenizer.from_pretrained(args['base_model_path'], use_fast=False)
 
 
